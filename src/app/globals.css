@@ -6,7 +6,7 @@
 
   /* Stammify Brand Colors (from logo) */
   --color-navy:   #1A2E4A;  /* Wordmark + top circle */
-  --color-coral:  #D95F4B;  /* Bottom-left circle, CTA buttons */
+  --color-coral:  #E8614A;  /* Bottom-left circle, CTA buttons */
   --color-amber:  #E8872C;  /* Bottom-right circle, Großeltern ring */
   --color-green:  #5A9A3C;  /* Center leaf, Stammbaum lines */
   --color-cream:  #F5F0EB;  /* Page background */
@@ -21,7 +21,7 @@
 
   /* Brand tokens available as Tailwind classes */
   --color-navy:   #1A2E4A;
-  --color-coral:  #D95F4B;
+  --color-coral:  #E8614A;
   --color-amber:  #E8872C;
   --color-green:  #5A9A3C;
   --color-cream:  #F5F0EB;

@@ -1,0 +1,231 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Auth (NextAuth) ─────────────────────────────────────────────────────────
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── Nutzer ───────────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+
+  accounts    Account[]
+  sessions    Session[]
+  mitglied    FamilieMitglied[]
+  datenpunkte Datenpunkt[]
+  geschichten Geschichte[]
+}
+
+// ─── Familienbereich ─────────────────────────────────────────────────────────
+
+model FamilienBereich {
+  id           String   @id @default(cuid())
+  name         String
+  beschreibung String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  mitglieder FamilieMitglied[]
+  personen   Person[]
+  aufgaben   Aufgabe[]
+}
+
+// Rolle: ADMINISTRATOR | BEARBEITER | ERGAENZER | BETRACHTER
+model FamilieMitglied {
+  id               String   @id @default(cuid())
+  userId           String
+  familienBereichId String
+  rolle            String   @default("BETRACHTER")
+  eingeladenAm     DateTime @default(now())
+
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  familienBereich FamilienBereich @relation(fields: [familienBereichId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, familienBereichId])
+}
+
+// ─── Personen & Beziehungen ───────────────────────────────────────────────────
+
+model Person {
+  id               String   @id @default(cuid())
+  familienBereichId String
+  vorname          String
+  nachname         String?
+  rufname          String?
+  lebt             Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  familienBereich  FamilienBereich @relation(fields: [familienBereichId], references: [id], onDelete: Cascade)
+
+  datenpunkte      Datenpunkt[]
+  geschichten      Geschichte[]
+  fotoZuordnungen  FotoZuordnung[]
+  aufgaben         Aufgabe[]
+
+  elternteilVon    Beziehung[]    @relation("Elternteil")
+  kindVon          Beziehung[]    @relation("Kind")
+  partnerIn        Partnerschaft[] @relation("Partner1")
+  partnerMit       Partnerschaft[] @relation("Partner2")
+}
+
+model Beziehung {
+  id           String @id @default(cuid())
+  elternteilId String
+  kindId       String
+
+  elternteil   Person @relation("Elternteil", fields: [elternteilId], references: [id], onDelete: Cascade)
+  kind         Person @relation("Kind", fields: [kindId], references: [id], onDelete: Cascade)
+
+  @@unique([elternteilId, kindId])
+}
+
+model Partnerschaft {
+  id             String    @id @default(cuid())
+  partner1Id     String
+  partner2Id     String
+  heiratsdatum   DateTime?
+  trennungsdatum DateTime?
+  verheiratet    Boolean   @default(false)
+
+  partner1       Person    @relation("Partner1", fields: [partner1Id], references: [id], onDelete: Cascade)
+  partner2       Person    @relation("Partner2", fields: [partner2Id], references: [id], onDelete: Cascade)
+}
+
+// ─── Datenpunkte (quellenbasiert) ─────────────────────────────────────────────
+
+// sicherheit: BESTAETIGT | VERMUTUNG | UNGEKLAERT
+model Datenpunkt {
+  id           String   @id @default(cuid())
+  personId     String
+  ersteltVonId String
+  feld         String
+  wert         String
+  sicherheit   String   @default("BESTAETIGT")
+  notiz        String?
+  createdAt    DateTime @default(now())
+
+  person     Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  ersteltVon User     @relation(fields: [ersteltVonId], references: [id])
+  quellen    Quelle[]
+}
+
+// typ: URKUNDE | KIRCHENBUCH | BRIEF | FOTO | MUENDLICH | ZEITUNGSARTIKEL | SONSTIGES
+model Quelle {
+  id           String   @id @default(cuid())
+  datenpunktId String
+  typ          String
+  titel        String
+  beschreibung String?
+  dateiUrl     String?
+  createdAt    DateTime @default(now())
+
+  datenpunkt Datenpunkt @relation(fields: [datenpunktId], references: [id], onDelete: Cascade)
+}
+
+// ─── Geschichten & Interviews ─────────────────────────────────────────────────
+
+// typ: TEXT | AUDIO | VIDEO | INTERVIEW
+model Geschichte {
+  id         String   @id @default(cuid())
+  personId   String
+  autorId    String
+  titel      String
+  inhalt     String?
+  audioUrl   String?
+  videoUrl   String?
+  transkript String?
+  typ        String   @default("TEXT")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  person Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+  autor  User   @relation(fields: [autorId], references: [id])
+}
+
+// ─── Fotos & Archiv ───────────────────────────────────────────────────────────
+
+model Foto {
+  id               String   @id @default(cuid())
+  familienBereichId String?
+  url              String
+  originalUrl      String?
+  aufnahmeJahr     Int?
+  aufnahmeOrt      String?
+  beschreibung     String?
+  createdAt        DateTime @default(now())
+
+  zuordnungen FotoZuordnung[]
+}
+
+model FotoZuordnung {
+  id       String @id @default(cuid())
+  fotoId   String
+  personId String
+
+  foto   Foto   @relation(fields: [fotoId], references: [id], onDelete: Cascade)
+  person Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@unique([fotoId, personId])
+}
+
+// ─── Aufgaben (Recherche) ─────────────────────────────────────────────────────
+
+// status: OFFEN | IN_BEARBEITUNG | ERLEDIGT
+model Aufgabe {
+  id               String   @id @default(cuid())
+  familienBereichId String
+  personId         String?
+  titel            String
+  beschreibung     String?
+  status           String   @default("OFFEN")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  familienBereich FamilienBereich @relation(fields: [familienBereichId], references: [id], onDelete: Cascade)
+  person          Person?         @relation(fields: [personId], references: [id])
+}

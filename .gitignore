@@ -37,3 +37,16 @@ coverage/
 
 # Misc
 *.pem
+
+# Next.js
+.next/
+out/
+
+# Prisma
+prisma/dev.db
+prisma/dev.db-journal
+
+# Env
+.env
+.env.local
+.env.*.local

@@ -1,5 +1,5 @@
-const CACHE_NAME = "stammify-static-v1";
-const APP_SHELL = ["/offline.html", "/manifest.json", "/icons/icon-192.svg", "/icons/icon-512.svg"];
+const CACHE_NAME = "stammify-static-v2";
+const APP_SHELL = ["/offline.html", "/manifest.json", "/icons/icon-192.svg", "/icons/icon-512.svg", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));

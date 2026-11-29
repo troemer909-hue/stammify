@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -74,18 +74,24 @@ model FamilienBereich {
   aufgaben   Aufgabe[]
 }
 
-// Rolle: ADMINISTRATOR | BEARBEITER | ERGAENZER | BETRACHTER
 model FamilieMitglied {
   id               String   @id @default(cuid())
   userId           String
   familienBereichId String
-  rolle            String   @default("BETRACHTER")
+  rolle            Rolle    @default(BETRACHTER)
   eingeladenAm     DateTime @default(now())
 
   user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   familienBereich FamilienBereich @relation(fields: [familienBereichId], references: [id], onDelete: Cascade)
 
   @@unique([userId, familienBereichId])
+}
+
+enum Rolle {
+  ADMINISTRATOR
+  BEARBEITER
+  ERGAENZER
+  BETRACHTER
 }
 
 // ─── Personen & Beziehungen ───────────────────────────────────────────────────
@@ -138,40 +144,53 @@ model Partnerschaft {
 
 // ─── Datenpunkte (quellenbasiert) ─────────────────────────────────────────────
 
-// sicherheit: BESTAETIGT | VERMUTUNG | UNGEKLAERT
 model Datenpunkt {
-  id           String   @id @default(cuid())
+  id           String     @id @default(cuid())
   personId     String
   ersteltVonId String
   feld         String
   wert         String
-  sicherheit   String   @default("BESTAETIGT")
+  sicherheit   Sicherheit @default(BESTAETIGT)
   notiz        String?
-  createdAt    DateTime @default(now())
+  createdAt    DateTime   @default(now())
 
-  person     Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
-  ersteltVon User     @relation(fields: [ersteltVonId], references: [id])
+  person     Person     @relation(fields: [personId], references: [id], onDelete: Cascade)
+  ersteltVon User       @relation(fields: [ersteltVonId], references: [id])
   quellen    Quelle[]
 }
 
-// typ: URKUNDE | KIRCHENBUCH | BRIEF | FOTO | MUENDLICH | ZEITUNGSARTIKEL | SONSTIGES
+enum Sicherheit {
+  BESTAETIGT
+  VERMUTUNG
+  UNGEKLAERT
+}
+
 model Quelle {
-  id           String   @id @default(cuid())
+  id           String     @id @default(cuid())
   datenpunktId String
-  typ          String
+  typ          QuellenTyp
   titel        String
   beschreibung String?
   dateiUrl     String?
-  createdAt    DateTime @default(now())
+  createdAt    DateTime   @default(now())
 
   datenpunkt Datenpunkt @relation(fields: [datenpunktId], references: [id], onDelete: Cascade)
 }
 
+enum QuellenTyp {
+  URKUNDE
+  KIRCHENBUCH
+  BRIEF
+  FOTO
+  MUENDLICH
+  ZEITUNGSARTIKEL
+  SONSTIGES
+}
+
 // ─── Geschichten & Interviews ─────────────────────────────────────────────────
 
-// typ: TEXT | AUDIO | VIDEO | INTERVIEW
 model Geschichte {
-  id         String   @id @default(cuid())
+  id         String        @id @default(cuid())
   personId   String
   autorId    String
   titel      String
@@ -179,12 +198,19 @@ model Geschichte {
   audioUrl   String?
   videoUrl   String?
   transkript String?
-  typ        String   @default("TEXT")
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  typ        GeschichteTyp @default(TEXT)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
 
   person Person @relation(fields: [personId], references: [id], onDelete: Cascade)
   autor  User   @relation(fields: [autorId], references: [id])
+}
+
+enum GeschichteTyp {
+  TEXT
+  AUDIO
+  VIDEO
+  INTERVIEW
 }
 
 // ─── Fotos & Archiv ───────────────────────────────────────────────────────────
@@ -215,17 +241,22 @@ model FotoZuordnung {
 
 // ─── Aufgaben (Recherche) ─────────────────────────────────────────────────────
 
-// status: OFFEN | IN_BEARBEITUNG | ERLEDIGT
 model Aufgabe {
-  id               String   @id @default(cuid())
+  id               String        @id @default(cuid())
   familienBereichId String
   personId         String?
   titel            String
   beschreibung     String?
-  status           String   @default("OFFEN")
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  status           AufgabeStatus @default(OFFEN)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
 
   familienBereich FamilienBereich @relation(fields: [familienBereichId], references: [id], onDelete: Cascade)
   person          Person?         @relation(fields: [personId], references: [id])
+}
+
+enum AufgabeStatus {
+  OFFEN
+  IN_BEARBEITUNG
+  ERLEDIGT
 }

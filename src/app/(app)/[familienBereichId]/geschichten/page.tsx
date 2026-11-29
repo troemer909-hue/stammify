@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { vollname, formatDatum } from "@/lib/utils";
-import type { GeschichteTyp } from "@/types";
+import type { GeschichteTyp } from "@prisma/client";
 
 const typLabel: Record<GeschichteTyp, string> = {
   TEXT: "Text",
@@ -81,7 +81,7 @@ export default async function GeschichtenPage({ params }: Props) {
                   )}
                 </div>
                 <span className="shrink-0 text-xs bg-stone-100 text-stone-500 px-2 py-1 rounded-full">
-                  {typLabel[g.typ as GeschichteTyp]}
+                  {typLabel[g.typ]}
                 </span>
               </div>
             </Link>

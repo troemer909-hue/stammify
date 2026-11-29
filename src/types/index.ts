@@ -10,6 +10,11 @@ import type {
   FamilieMitglied,
   Beziehung,
   Partnerschaft,
+  Rolle,
+  Sicherheit,
+  QuellenTyp,
+  GeschichteTyp,
+  AufgabeStatus,
 } from "@prisma/client";
 
 export type {
@@ -24,14 +29,12 @@ export type {
   FamilieMitglied,
   Beziehung,
   Partnerschaft,
+  Rolle,
+  Sicherheit,
+  QuellenTyp,
+  GeschichteTyp,
+  AufgabeStatus,
 };
-
-// Werte für String-Felder (SQLite unterstützt keine nativen Enums)
-export type Rolle = "ADMINISTRATOR" | "BEARBEITER" | "ERGAENZER" | "BETRACHTER";
-export type Sicherheit = "BESTAETIGT" | "VERMUTUNG" | "UNGEKLAERT";
-export type QuellenTyp = "URKUNDE" | "KIRCHENBUCH" | "BRIEF" | "FOTO" | "MUENDLICH" | "ZEITUNGSARTIKEL" | "SONSTIGES";
-export type GeschichteTyp = "TEXT" | "AUDIO" | "VIDEO" | "INTERVIEW";
-export type AufgabeStatus = "OFFEN" | "IN_BEARBEITUNG" | "ERLEDIGT";
 
 export type PersonMitDetails = Person & {
   datenpunkte: (Datenpunkt & { quellen: Quelle[] })[];

@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { vollname } from "@/lib/utils";
-import type { AufgabeStatus } from "@/types";
+import type { AufgabeStatus } from "@prisma/client";
 import { cn } from "@/lib/utils";
 
 const statusLabel: Record<AufgabeStatus, string> = {
@@ -89,8 +89,8 @@ export default async function AufgabenPage({ params }: Props) {
                       </p>
                     )}
                   </div>
-                  <span className={cn("shrink-0 text-xs px-2 py-1 rounded-full", statusStyle[aufgabe.status as AufgabeStatus])}>
-                    {statusLabel[aufgabe.status as AufgabeStatus]}
+                  <span className={cn("shrink-0 text-xs px-2 py-1 rounded-full", statusStyle[aufgabe.status])}>
+                    {statusLabel[aufgabe.status]}
                   </span>
                 </div>
               ))}

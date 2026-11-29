@@ -1,19 +1,23 @@
 import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { AppHeader } from "@/components/layout/AppHeader";
+import { BottomNavigation } from "@/components/layout/BottomNavigation";
+import { Sidebar } from "@/components/layout/Sidebar";
 
 export const dynamic = "force-dynamic";
-import { redirect } from "next/navigation";
-import { Navigation } from "@/components/layout/Navigation";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
-  if (!session) redirect("/anmelden");
-
-  if (!session.user) redirect("/anmelden");
+  if (!session?.user) redirect("/anmelden");
 
   return (
-    <div className="min-h-screen bg-stone-50">
-      <Navigation user={session.user} />
-      <main className="max-w-6xl mx-auto px-4 py-8">{children}</main>
+    <div className="min-h-screen bg-[#F5F0EB]">
+      <Sidebar user={session.user} />
+      <div className="min-h-screen md:ml-64">
+        <AppHeader userName={session.user.name} />
+        <main className="mx-auto max-w-6xl px-4 py-6 pb-24 md:px-8 md:py-8">{children}</main>
+      </div>
+      <BottomNavigation />
     </div>
   );
 }

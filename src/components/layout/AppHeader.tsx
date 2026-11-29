@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, Search } from "lucide-react";
-import { WaveDecoration } from "@/components/layout/WaveDecoration";
+import { WaveDecoration } from "@/components/ui/WaveDecoration";
 import { familyBase } from "@/components/layout/routes";
 
 function pageTitle(pathname: string) {
@@ -26,6 +26,7 @@ export function AppHeader({ userName }: { userName?: string | null }) {
         <h1 className="hidden text-xl font-semibold md:block">{pageTitle(pathname)}</h1>
         <span className="truncate text-base font-semibold md:hidden">{pageTitle(pathname)}</span>
       </div>
+      {/* TODO Issue #18: onChange an /api/[id]/suche?q= verdrahten. */}
       <label className="mx-8 hidden max-w-xl flex-1 items-center gap-3 rounded-lg bg-stone-100 px-4 text-stone-500 lg:flex">
         <Search aria-hidden="true" size={18} />
         <input aria-label="Personen, Orte und Quellen suchen" className="h-11 w-full bg-transparent text-sm text-stone-900 outline-none placeholder:text-stone-500" placeholder="Personen, Orte, Quellen suchen …" />

@@ -8,7 +8,6 @@
   --brand-green: #4CAF50;
   --brand-amber: #F5A623;
   --brand-cream: #F5F0EB;
-  --brand-stone-900: #1C1C1C;
 }
 
 @theme inline {
@@ -19,7 +18,6 @@
   --color-green-500: var(--brand-green);
   --color-amber-400: var(--brand-amber);
   --color-cream: var(--brand-cream);
-  --color-stone-900: var(--brand-stone-900);
   --color-navy: var(--brand-teal);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);

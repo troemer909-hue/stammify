@@ -57,7 +57,7 @@ export default async function ArchivPage({ params, searchParams }: Props) {
   const familyPhotoFilter = { OR: [{ familienBereichId }, { zuordnungen: { some: { person: { familienBereichId } } } }] };
   const storySearch = suchbegriff ? { OR: [{ titel: { contains: suchbegriff, mode: "insensitive" as const } }, { inhalt: { contains: suchbegriff, mode: "insensitive" as const } }, { person: { vorname: { contains: suchbegriff, mode: "insensitive" as const } } }, { person: { nachname: { contains: suchbegriff, mode: "insensitive" as const } } }] } : {};
   const photoSearch = suchbegriff ? { OR: [{ beschreibung: { contains: suchbegriff, mode: "insensitive" as const } }, { aufnahmeOrt: { contains: suchbegriff, mode: "insensitive" as const } }, { zuordnungen: { some: { person: { OR: [{ vorname: { contains: suchbegriff, mode: "insensitive" as const } }, { nachname: { contains: suchbegriff, mode: "insensitive" as const } }] } } } }] } : {};
-  const docSearch = suchbegriff ? { OR: [{ titel: { contains: suchbegriff, mode: "insensitive" as const } }, { beschreibung: { contains: suchbegriff, mode: "insensitive" as const } }, { datenpunkt: { person: { vorname: { contains: suchbegriff, mode: "insensitive" as const } } } }] } : {};
+  const docSearch = suchbegriff ? { OR: [{ titel: { contains: suchbegriff, mode: "insensitive" as const } }, { beschreibung: { contains: suchbegriff, mode: "insensitive" as const } }, { datenpunkt: { person: { vorname: { contains: suchbegriff, mode: "insensitive" as const } } } }, { geschichte: { titel: { contains: suchbegriff, mode: "insensitive" as const } } }] } : {};
 
   const [fotos, geschichten, dokumente] = await Promise.all([
     tab === "alle" || tab === "fotos" ? db.foto.findMany({
@@ -73,8 +73,8 @@ export default async function ArchivPage({ params, searchParams }: Props) {
       take: 21,
     }) : Promise.resolve([]),
     tab === "alle" || tab === "dokumente" ? db.quelle.findMany({
-      where: { AND: [{ typ: { in: [...documentTypes] } }, { datenpunkt: { person: { familienBereichId } } }, docSearch, cursorFilter] },
-      include: { datenpunkt: { include: { person: { select: { id: true, vorname: true, nachname: true } } } } },
+      where: { AND: [{ typ: { in: [...documentTypes] } }, { OR: [{ datenpunkt: { person: { familienBereichId } } }, { geschichte: { person: { familienBereichId } } }] }, docSearch, cursorFilter] },
+      include: { datenpunkt: { include: { person: { select: { id: true, vorname: true, nachname: true } } } }, geschichte: { include: { person: { select: { id: true, vorname: true, nachname: true } } } } },
       orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       take: 21,
     }) : Promise.resolve([]),
@@ -83,7 +83,10 @@ export default async function ArchivPage({ params, searchParams }: Props) {
   const items: ArchiveItem[] = [
     ...fotos.map((foto): ArchivePhoto => ({ kind: "foto", id: foto.id, title: foto.beschreibung || "Familienfoto", createdAt: foto.createdAt.toISOString(), url: foto.url, description: foto.beschreibung, location: foto.aufnahmeOrt, year: foto.aufnahmeJahr, eventText: foto.ereignisText, person: foto.zuordnungen[0] ? { id: foto.zuordnungen[0].person.id, name: [foto.zuordnungen[0].person.vorname, foto.zuordnungen[0].person.nachname].filter(Boolean).join(" ") } : null })),
     ...geschichten.map((story): ArchiveStory => ({ kind: story.typ === "AUDIO" ? "audio" : "geschichte", id: story.id, title: story.titel, createdAt: story.createdAt.toISOString(), content: story.inhalt, audioUrl: story.audioUrl, eventText: story.ereignisText, person: { id: story.person.id, name: [story.person.vorname, story.person.nachname].filter(Boolean).join(" ") } })),
-    ...dokumente.map((document): ArchiveDocument => ({ kind: "dokument", id: document.id, title: document.titel, createdAt: document.createdAt.toISOString(), description: document.beschreibung, url: document.dateiUrl, documentType: document.typ, factLabel: document.datenpunkt.feld, factValue: document.datenpunkt.wert, person: { id: document.datenpunkt.person.id, name: [document.datenpunkt.person.vorname, document.datenpunkt.person.nachname].filter(Boolean).join(" ") } })),
+    ...dokumente.map((document): ArchiveDocument => {
+      const person = document.datenpunkt?.person ?? document.geschichte?.person ?? null;
+      return { kind: "dokument", id: document.id, title: document.titel, createdAt: document.createdAt.toISOString(), description: document.beschreibung, url: document.dateiUrl, documentType: document.typ, factLabel: document.datenpunkt?.feld ?? "Geschichte", factValue: document.datenpunkt?.wert ?? document.geschichte?.titel ?? "", person: person ? { id: person.id, name: [person.vorname, person.nachname].filter(Boolean).join(" ") } : null };
+    }),
   ].sort((a, b) => orderArchive({ ...a, createdAt: new Date(a.createdAt) }, { ...b, createdAt: new Date(b.createdAt) })).slice(0, 21);
 
   const hasMore = items.length > 20;

@@ -21,6 +21,7 @@ export function Navigation({ user }: NavigationProps) {
     ? [
         { href: `/${bereichId}/baum`, label: "Stammbaum" },
         { href: `/${bereichId}/geschichten`, label: "Geschichten" },
+        { href: `/${bereichId}/interview`, label: "Interview" },
         { href: `/${bereichId}/archiv`, label: "Archiv" },
         { href: `/${bereichId}/aufgaben`, label: "Aufgaben" },
       ]

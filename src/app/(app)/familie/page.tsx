@@ -49,7 +49,7 @@ export default async function FamiliePage() {
           {bereiche.map((bereich) => (
             <Link
               key={bereich.id}
-              href={`/${bereich.id}/baum`}
+              href={`/${bereich.id}`}
               className="bg-white border border-stone-200 rounded-xl p-5 hover:border-stone-400 hover:shadow-sm transition-all group space-y-3"
             >
               <h2 className="font-medium text-stone-900 group-hover:text-stone-700">

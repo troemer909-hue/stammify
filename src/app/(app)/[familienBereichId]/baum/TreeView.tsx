@@ -88,7 +88,7 @@ export function TreeView({ familienBereichId, personen }: { familienBereichId: s
                 const parent = layout.positions.get(parentId);
                 const child = layout.positions.get(person.id);
                 if (!parent || !child) return null;
-                return <path key={`${parentId}-${person.id}`} d={`M ${parent.x} ${parent.y + 42} C ${parent.x} ${parent.y + 80}, ${child.x} ${child.y - 80}, ${child.x} ${child.y - 42}`} stroke="#4CAF50" strokeWidth="3" />;
+                return <path key={`${parentId}-${person.id}`} d={`M ${parent.x} ${parent.y + 42} C ${parent.x} ${parent.y + 80}, ${child.x} ${child.y - 80}, ${child.x} ${child.y - 42}`} stroke="var(--brand-green)" strokeWidth="3" />;
               }))}
               {visiblePeople.flatMap((person) => person.partnerIds.filter((partnerId) => visibleIds.has(partnerId)).map((partnerId) => {
                 const key = [person.id, partnerId].sort().join(":");
@@ -97,7 +97,7 @@ export function TreeView({ familienBereichId, personen }: { familienBereichId: s
                 const first = layout.positions.get(person.id);
                 const second = layout.positions.get(partnerId);
                 if (!first || !second || first.generation !== second.generation) return null;
-                return <line key={key} x1={first.x} y1={first.y} x2={second.x} y2={second.y} stroke="#F5A623" strokeWidth="3" strokeDasharray="5 4" />;
+                return <line key={key} x1={first.x} y1={first.y} x2={second.x} y2={second.y} stroke="var(--brand-amber)" strokeWidth="3" strokeDasharray="5 4" />;
               }))}
             </g>
             {visiblePeople.map((person) => {

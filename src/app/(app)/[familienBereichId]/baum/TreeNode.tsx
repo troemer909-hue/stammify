@@ -5,9 +5,9 @@ import { TREE_NODE_RADIUS, type TreePerson, type TreePosition } from "./treeLayo
 export type TreeRole = "self" | "parent" | "grandparent" | "other";
 
 const roleColors: Record<TreeRole, string> = {
-  self: "#E8614A",
-  parent: "#4CAF50",
-  grandparent: "#F5A623",
+  self: "var(--brand-coral)",
+  parent: "var(--brand-green)",
+  grandparent: "var(--brand-amber)",
   other: "#78716c",
 };
 

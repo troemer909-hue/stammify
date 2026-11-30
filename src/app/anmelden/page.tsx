@@ -12,7 +12,8 @@ export default function AnmeldenPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLaedt(true);
-    await signIn("email", { email, callbackUrl: "/familie", redirect: false });
+    const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl") || "/familie";
+    await signIn("email", { email, callbackUrl, redirect: false });
     setGesendet(true);
     setLaedt(false);
   }

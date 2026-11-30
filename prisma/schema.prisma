@@ -73,6 +73,7 @@ model FamilienBereich {
   mitglieder FamilieMitglied[]
   personen   Person[]
   aufgaben   Aufgabe[]
+  einladungen Einladung[]
 }
 
 model FamilieMitglied {
@@ -86,6 +87,22 @@ model FamilieMitglied {
   familienBereich FamilienBereich @relation(fields: [familienBereichId], references: [id], onDelete: Cascade)
 
   @@unique([userId, familienBereichId])
+}
+
+model Einladung {
+  id               String   @id @default(cuid())
+  familienBereichId String
+  email            String
+  token            String   @unique
+  rolle            Rolle    @default(BETRACHTER)
+  erstelltAm       DateTime @default(now())
+  laeuftAb         DateTime
+  angenommenAm     DateTime?
+
+  familienBereich FamilienBereich @relation(fields: [familienBereichId], references: [id], onDelete: Cascade)
+
+  @@index([email])
+  @@index([familienBereichId, laeuftAb])
 }
 
 enum Rolle {

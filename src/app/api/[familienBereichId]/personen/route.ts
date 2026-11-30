@@ -25,6 +25,7 @@ function isValidIsoDate(value: unknown): value is string {
 export async function POST(request: Request, { params }: { params: Promise<{ familienBereichId: string }> }) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Bitte melde dich an." }, { status: 401 });
+  const userId = session.user.id;
 
   const { familienBereichId } = await params;
   const mitglied = await db.familieMitglied.findFirst({
@@ -80,10 +81,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ fam
         lebt: !sterbedatum,
         datenpunkte: {
           create: [
-            ...(geburtsdatum ? [{ feld: "geburtsdatum", wert: geburtsdatum, ersteltVonId: session.user.id, sicherheit: "BESTAETIGT" as const }] : []),
-            ...(geburtsname ? [{ feld: "geburtsname", wert: geburtsname, ersteltVonId: session.user.id, sicherheit: "BESTAETIGT" as const }] : []),
-            ...(geburtsort ? [{ feld: "geburtsort", wert: geburtsort, ersteltVonId: session.user.id, sicherheit: "BESTAETIGT" as const }] : []),
-            ...(sterbedatum ? [{ feld: "sterbedatum", wert: sterbedatum, ersteltVonId: session.user.id, sicherheit: "BESTAETIGT" as const }] : []),
+            ...(geburtsdatum ? [{ feld: "geburtsdatum", wert: geburtsdatum, ersteltVon: { connect: { id: userId } }, sicherheit: "BESTAETIGT" as const }] : []),
+            ...(geburtsname ? [{ feld: "geburtsname", wert: geburtsname, ersteltVon: { connect: { id: userId } }, sicherheit: "BESTAETIGT" as const }] : []),
+            ...(geburtsort ? [{ feld: "geburtsort", wert: geburtsort, ersteltVon: { connect: { id: userId } }, sicherheit: "BESTAETIGT" as const }] : []),
+            ...(sterbedatum ? [{ feld: "sterbedatum", wert: sterbedatum, ersteltVon: { connect: { id: userId } }, sicherheit: "BESTAETIGT" as const }] : []),
           ],
         },
       },

@@ -12,11 +12,11 @@ interface SourceRow { id: string; typ: string; beschreibung: string; url: string
 type StoryType = "TEXT" | "AUDIO" | "INTERVIEW";
 const sourceTypes = ["URKUNDE", "KIRCHENBUCH", "BRIEF", "FOTO", "MUENDLICH", "ZEITUNGSARTIKEL", "SONSTIGES"];
 
-export function GeschichteForm({ familienBereichId, personen }: { familienBereichId: string; personen: PersonOption[] }) {
+export function GeschichteForm({ familienBereichId, personen, initialPersonId }: { familienBereichId: string; personen: PersonOption[]; initialPersonId?: string }) {
   const router = useRouter();
   const [typ, setTyp] = useState<StoryType>("TEXT");
   const [titel, setTitel] = useState("");
-  const [personId, setPersonId] = useState(personen[0]?.id ?? "");
+  const [personId, setPersonId] = useState(personen.some((person) => person.id === initialPersonId) ? initialPersonId! : personen[0]?.id ?? "");
   const [inhalt, setInhalt] = useState("");
   const [datumText, setDatumText] = useState("");
   const [ereignisText, setEreignisText] = useState("");

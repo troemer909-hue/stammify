@@ -121,6 +121,7 @@ export function TreeView({ familienBereichId, personen }: { familienBereichId: s
               {selected.geburtsort && <div className="flex justify-between gap-4"><dt className="text-stone-500">Geburtsort</dt><dd className="text-right text-stone-900">{selected.geburtsort}</dd></div>}
               <div className="flex justify-between gap-4"><dt className="text-stone-500">Geschichten</dt><dd className="text-right text-stone-900">{selected.geschichtenCount}</dd></div>
             </dl>
+            <Link href={`/${familienBereichId}/personen/${selected.id}`} className="mt-6 flex min-h-11 items-center justify-center rounded-lg border border-teal px-4 text-sm font-medium text-teal hover:bg-teal/5">Vollständiges Personenprofil</Link>
             <button type="button" onClick={() => setSelected(null)} className="mt-6 w-full rounded-lg bg-teal px-4 py-2.5 text-sm font-medium text-white">Schließen</button>
           </section>
         </div>

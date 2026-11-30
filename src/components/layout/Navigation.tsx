@@ -19,6 +19,7 @@ export function Navigation({ user }: NavigationProps) {
 
   const navLinks = bereichId
     ? [
+        { href: `/${bereichId}`, label: "Übersicht" },
         { href: `/${bereichId}/baum`, label: "Stammbaum" },
         { href: `/${bereichId}/geschichten`, label: "Geschichten" },
         { href: `/${bereichId}/archiv`, label: "Archiv" },

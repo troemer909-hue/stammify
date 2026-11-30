@@ -97,7 +97,7 @@ export default async function ArchivPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="text-sm font-medium text-teal">{bereich.name}</p><h1 className="mt-1 text-2xl font-semibold text-stone-900">Erinnerungsarchiv</h1><p className="mt-1 text-sm text-stone-500">Fotos, Dokumente und Geschichten an einem Ort</p></div>
+        <div><p className="text-sm font-medium text-teal">{bereich.name}</p><h1 className="mt-1 text-2xl font-semibold text-teal">Erinnerungsarchiv</h1><p className="mt-1 text-sm text-stone-500">Fotos, Dokumente und Geschichten an einem Ort</p></div>
         <Link href={`/${familienBereichId}/archiv/hochladen`} className="inline-flex min-h-10 items-center rounded-lg bg-coral px-4 py-2 text-sm font-medium text-white hover:bg-coral/90">+ Foto hochladen</Link>
       </div>
       <nav aria-label="Medien filtern" className="flex gap-2 overflow-x-auto border-b border-stone-200">

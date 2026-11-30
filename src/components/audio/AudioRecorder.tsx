@@ -49,7 +49,7 @@ export function AudioRecorder({ onComplete, disabled = false }: AudioRecorderPro
       context.clearRect(0, 0, canvas.width, canvas.height);
       context.beginPath();
       context.lineWidth = 3;
-      context.strokeStyle = "#E8614A";
+      context.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--brand-coral").trim() || "#E8614A";
       const sliceWidth = canvas.width / values.length;
       let x = 0;
       for (let i = 0; i < values.length; i += 1) {

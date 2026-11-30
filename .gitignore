@@ -50,3 +50,6 @@ prisma/dev.db-journal
 .env
 .env.local
 .env.*.local
+
+# Runtime uploads are stored on the server's public directory
+public/uploads/

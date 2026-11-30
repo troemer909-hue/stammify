@@ -29,7 +29,7 @@ export default async function InterviewStartPage({ params }: Props) {
         <Link href={`/${familienBereichId}/interview/${frage.id}`} className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-lg bg-coral px-5 py-3 font-semibold text-white transition hover:bg-coral/90">
           Interview starten <ArrowRight size={18} aria-hidden="true" />
         </Link>
-        <p className="mt-4 text-xs text-white/60">Du kannst deine Antwort als Text festhalten. Audio-Aufnahmen folgen.</p>
+        <p className="mt-4 text-xs text-white/60">Halte deine Antwort als Text oder Audioaufnahme fest.</p>
       </div>
     </main>
   );

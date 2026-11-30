@@ -197,6 +197,7 @@ model Geschichte {
   inhalt     String?
   audioUrl   String?
   videoUrl   String?
+  ereignisText String?
   transkript String?
   typ        GeschichteTyp @default(TEXT)
   createdAt  DateTime      @default(now())
@@ -223,6 +224,7 @@ model Foto {
   aufnahmeJahr     Int?
   aufnahmeOrt      String?
   beschreibung     String?
+  ereignisText     String?
   createdAt        DateTime @default(now())
 
   zuordnungen FotoZuordnung[]

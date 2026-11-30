@@ -8,6 +8,7 @@ interface ArchiveBase {
   title: string;
   createdAt: string;
   person: ArchivePerson | null;
+  eventText?: string | null;
 }
 
 export interface ArchivePhoto extends ArchiveBase {

@@ -67,7 +67,7 @@ export default async function DashboardPage({ params }: Props) {
     <div className="space-y-8">
       <div>
         <p className="text-sm font-medium text-teal">{bereich.name}</p>
-        <h1 className="mt-1 text-2xl font-semibold text-stone-900 sm:text-3xl">
+        <h1 className="mt-1 text-2xl font-semibold text-teal sm:text-3xl">
           Willkommen{vorname ? `, ${vorname}` : ""} <span aria-hidden="true">👋</span>
         </h1>
         <p className="mt-1 text-stone-500">Schön, dass du eure Familiengeschichte weiter wachsen lässt.</p>
@@ -95,7 +95,7 @@ export default async function DashboardPage({ params }: Props) {
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold text-stone-900">Zuletzt ergänzt</h2>
+            <h2 className="text-lg font-semibold text-teal">Zuletzt ergänzt</h2>
             <p className="text-sm text-stone-500">Neue Geschichten und Fotos aus eurer Familie</p>
           </div>
           <Link href={`/${familienBereichId}/archiv`} className="shrink-0 text-sm font-medium text-teal hover:underline">Zum Archiv</Link>
@@ -115,10 +115,10 @@ export default async function DashboardPage({ params }: Props) {
                     <Image src={item.url} alt="" fill sizes="80px" unoptimized className="object-cover" />
                   </div>
                 ) : (
-                  <div aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-lg bg-amber-100 text-2xl sm:size-20">📖</div>
+                  <div aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-lg bg-amber-400/15 text-2xl sm:size-20">📖</div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-stone-900">{item.titel}</p>
+                  <p className="truncate font-medium text-teal">{item.titel}</p>
                   <p className="mt-1 truncate text-sm text-stone-500">{item.art === "geschichte" ? item.person : item.text || "Familienfoto"}</p>
                   <p className="mt-1 text-xs text-stone-400">{formatDatum(item.erstelltAm)}</p>
                 </div>
@@ -129,7 +129,7 @@ export default async function DashboardPage({ params }: Props) {
       </section>
 
       <div>
-        <Link href={`/${familienBereichId}/geschichten/neu`} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-green-500 px-5 py-2.5 text-sm font-semibold text-green-700 transition-colors hover:bg-green-50">
+        <Link href={`/${familienBereichId}/geschichten/neu`} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-green-500 px-5 py-2.5 text-sm font-semibold text-teal transition-colors hover:bg-green-500/10">
           + Erinnerung hinzufügen
         </Link>
       </div>
@@ -141,7 +141,7 @@ function StatCard({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
       <p className="text-sm text-stone-500">{label}</p>
-      <p className="mt-2 text-3xl font-semibold text-stone-900">{value}</p>
+      <p className="mt-2 text-3xl font-semibold text-teal">{value}</p>
     </div>
   );
 }

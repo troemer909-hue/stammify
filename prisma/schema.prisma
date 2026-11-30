@@ -167,14 +167,18 @@ enum Sicherheit {
 
 model Quelle {
   id           String     @id @default(cuid())
-  datenpunktId String
+  datenpunktId String?
+  geschichteId String?
   typ          QuellenTyp
   titel        String
   beschreibung String?
   dateiUrl     String?
   createdAt    DateTime   @default(now())
 
-  datenpunkt Datenpunkt @relation(fields: [datenpunktId], references: [id], onDelete: Cascade)
+  datenpunkt Datenpunkt? @relation(fields: [datenpunktId], references: [id], onDelete: Cascade)
+  geschichte Geschichte? @relation(fields: [geschichteId], references: [id], onDelete: Cascade)
+
+  @@index([geschichteId])
 }
 
 enum QuellenTyp {
@@ -198,13 +202,15 @@ model Geschichte {
   audioUrl   String?
   videoUrl   String?
   ereignisText String?
+  datumText   String?
   transkript String?
   typ        GeschichteTyp @default(TEXT)
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
 
-  person Person @relation(fields: [personId], references: [id], onDelete: Cascade)
-  autor  User   @relation(fields: [autorId], references: [id])
+  person  Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  autor   User     @relation(fields: [autorId], references: [id])
+  quellen Quelle[]
 }
 
 enum GeschichteTyp {

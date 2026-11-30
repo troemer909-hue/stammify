@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Mic } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { AudioRecorder } from "@/components/audio/AudioRecorder";
 
 interface Question { id: string; kategorie: string; text: string }
 interface PersonOption { id: string; vorname: string; nachname: string | null }
@@ -31,6 +32,43 @@ export function InterviewFlow({
   const [complete, setComplete] = useState(false);
   const question = fragen[(startIndex + step) % fragen.length];
 
+  function advance() {
+    if (step + 1 >= SESSION_LENGTH) {
+      setComplete(true);
+      router.refresh();
+    } else {
+      setStep((value) => value + 1);
+      setAntwort("");
+    }
+  }
+
+  async function saveRecording(recording: Blob) {
+    if (!personId) { setError("Bitte wähle eine Person aus."); return; }
+    setError(null);
+    setSaving(true);
+    try {
+      const formData = new FormData();
+      formData.set("file", recording, `interview.${recording.type.includes("mp4") ? "m4a" : recording.type.includes("ogg") ? "ogg" : "webm"}`);
+      formData.set("familienBereichId", familienBereichId);
+      const uploadResponse = await fetch("/api/upload", { method: "POST", body: formData });
+      const upload = await uploadResponse.json() as { url?: string; error?: string };
+      if (!uploadResponse.ok || !upload.url) { setError(upload.error ?? "Die Audioaufnahme konnte nicht hochgeladen werden."); return; }
+
+      const storyResponse = await fetch(`/api/${familienBereichId}/geschichten`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ frageId: question.id, personId, typ: "AUDIO", audioUrl: upload.url }),
+      });
+      const story = await storyResponse.json() as { error?: string };
+      if (!storyResponse.ok) { setError(story.error ?? "Die Aufnahme wurde hochgeladen, konnte aber nicht gespeichert werden."); return; }
+      advance();
+    } catch {
+      setError("Die Verbindung ist fehlgeschlagen. Bitte versuche es erneut.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function continueInterview() {
     const text = antwort.trim();
     if (!personId) { setError("Bitte wähle eine Person aus."); return; }
@@ -47,13 +85,7 @@ export function InterviewFlow({
       });
       const result = await response.json() as { error?: string };
       if (!response.ok) { setError(result.error ?? "Die Antwort konnte nicht gespeichert werden."); return; }
-      if (step + 1 >= SESSION_LENGTH) {
-        setComplete(true);
-        router.refresh();
-      } else {
-        setStep((value) => value + 1);
-        setAntwort("");
-      }
+      advance();
     } catch {
       setError("Die Verbindung ist fehlgeschlagen. Deine Antwort ist noch nicht gespeichert.");
     } finally {
@@ -98,8 +130,8 @@ export function InterviewFlow({
         <textarea id="interview-answer" value={antwort} onChange={(event) => setAntwort(event.target.value)} maxLength={20_000} rows={7} placeholder="Erzähl deine Erinnerung …" className="w-full resize-y rounded-lg border border-stone-300 p-3 text-base text-stone-900 placeholder:text-stone-400 focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20" />
         <p className="text-right text-xs text-stone-400">{antwort.length}/20.000</p>
       </div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <button type="button" disabled title="Audio-Aufnahme wird mit Issue #8 ergänzt" className="inline-flex min-h-11 cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-stone-200 px-4 text-sm font-medium text-stone-400"><Mic size={17} aria-hidden="true" /> Audio-Aufnahme folgt</button>
+      <AudioRecorder onComplete={saveRecording} disabled={saving} />
+      <div className="flex justify-end">
         <button type="button" disabled={saving} onClick={continueInterview} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-coral px-5 py-2.5 text-sm font-semibold text-white hover:bg-coral/90 disabled:cursor-wait disabled:opacity-60">{saving ? "Wird gespeichert …" : step + 1 === SESSION_LENGTH ? "Antwort speichern" : "Speichern & weiter"}<ArrowRight size={17} aria-hidden="true" /></button>
       </div>
       {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}

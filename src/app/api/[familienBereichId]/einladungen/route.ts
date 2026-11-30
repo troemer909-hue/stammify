@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
-import nodemailer from "nodemailer";
+import { sendEmail } from "@/lib/email";
 
 export async function POST(request: Request, { params }: { params: Promise<{ familienBereichId: string }> }) {
   const session = await auth();
@@ -21,14 +21,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ fam
 
   const token = randomBytes(32).toString("base64url");
   const invitation = await db.einladung.create({ data: { familienBereichId, email, token, rolle, laeuftAb: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) } });
-  if (!process.env.EMAIL_SERVER) {
+  if (!process.env.RESEND_API_KEY && !process.env.EMAIL_SERVER) {
     await db.einladung.delete({ where: { id: invitation.id } });
     return NextResponse.json({ error: "Der E-Mail-Versand ist noch nicht konfiguriert." }, { status: 503 });
   }
   const url = new URL(`/einladung?token=${encodeURIComponent(token)}`, process.env.NEXTAUTH_URL ?? new URL(request.url).origin).toString();
   try {
-    const transporter = nodemailer.createTransport(process.env.EMAIL_SERVER);
-    await transporter.sendMail({ from: process.env.EMAIL_FROM ?? "noreply@stammify.app", to: email, subject: `Einladung zu ${family.name} auf Stammify`, text: `Du wurdest eingeladen, dem Familienbereich „${family.name}“ auf Stammify beizutreten. Öffne diesen Link innerhalb von sieben Tagen: ${url}`, html: `<p>Du wurdest eingeladen, dem Familienbereich <strong>${family.name}</strong> auf Stammify beizutreten.</p><p><a href="${url}">Einladung annehmen</a> (7 Tage gültig)</p>` });
+    await sendEmail({ to: email, subject: `Einladung zu ${family.name} auf Stammify`, text: `Du wurdest eingeladen, dem Familienbereich „${family.name}“ auf Stammify beizutreten. Öffne diesen Link innerhalb von sieben Tagen: ${url}`, html: `<p>Du wurdest eingeladen, dem Familienbereich <strong>${family.name}</strong> auf Stammify beizutreten.</p><p><a href="${url}">Einladung annehmen</a> (7 Tage gültig)</p>` });
   } catch (error) {
     await db.einladung.delete({ where: { id: invitation.id } });
     console.error("Einladung konnte nicht gesendet werden", error);

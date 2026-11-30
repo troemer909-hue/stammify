@@ -3,12 +3,16 @@ import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { BottomNavigation } from "@/components/layout/BottomNavigation";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
   if (!session?.user) redirect("/anmelden");
+  if (!session.user.id) redirect("/anmelden");
+  const membership = await db.familieMitglied.findFirst({ where: { userId: session.user.id }, select: { id: true } });
+  if (!membership) redirect("/onboarding");
 
   return (
     <div className="min-h-screen bg-[#F5F0EB]">

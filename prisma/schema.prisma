@@ -58,6 +58,7 @@ model User {
   mitglied    FamilieMitglied[]
   datenpunkte Datenpunkt[]
   geschichten Geschichte[]
+  eigenePersonen Person[]
 }
 
 // ─── Familienbereich ─────────────────────────────────────────────────────────
@@ -99,6 +100,7 @@ enum Rolle {
 model Person {
   id               String   @id @default(cuid())
   familienBereichId String
+  benutzerId       String?
   vorname          String
   nachname         String?
   rufname          String?
@@ -107,6 +109,7 @@ model Person {
   updatedAt        DateTime @updatedAt
 
   familienBereich  FamilienBereich @relation(fields: [familienBereichId], references: [id], onDelete: Cascade)
+  benutzer         User?           @relation(fields: [benutzerId], references: [id], onDelete: SetNull)
 
   datenpunkte      Datenpunkt[]
   geschichten      Geschichte[]
@@ -117,6 +120,8 @@ model Person {
   kindVon          Beziehung[]    @relation("Kind")
   partnerIn        Partnerschaft[] @relation("Partner1")
   partnerMit       Partnerschaft[] @relation("Partner2")
+
+  @@unique([familienBereichId, benutzerId])
 }
 
 model Beziehung {

@@ -230,6 +230,7 @@ model Foto {
   aufnahmeJahr     Int?
   aufnahmeOrt      String?
   beschreibung     String?
+  datumText        String?
   ereignisText     String?
   createdAt        DateTime @default(now())
 

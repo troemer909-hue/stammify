@@ -1,0 +1,1 @@
+ALTER TABLE "Foto" ADD COLUMN "datumText" TEXT;

@@ -27,7 +27,7 @@ export default async function DashboardPage({ params }: Props) {
   const [personenCount, geschichtenCount, fotosCount, letzteGeschichten, letzteFotos] = await Promise.all([
     db.person.count({ where: { familienBereichId } }),
     db.geschichte.count({ where: { person: { familienBereichId } } }),
-    db.foto.count({ where: { familienBereichId } }),
+    db.foto.count({ where: { OR: [{ familienBereichId }, { zuordnungen: { some: { person: { familienBereichId } } } }] } }),
     db.geschichte.findMany({
       where: { person: { familienBereichId } },
       take: 5,
@@ -35,7 +35,7 @@ export default async function DashboardPage({ params }: Props) {
       include: { person: { select: { vorname: true, nachname: true } } },
     }),
     db.foto.findMany({
-      where: { familienBereichId },
+      where: { OR: [{ familienBereichId }, { zuordnungen: { some: { person: { familienBereichId } } } }] },
       take: 5,
       orderBy: { createdAt: "desc" },
       select: { id: true, url: true, beschreibung: true, aufnahmeOrt: true, createdAt: true },

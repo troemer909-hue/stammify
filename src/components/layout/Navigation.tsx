@@ -49,7 +49,7 @@ export function Navigation({ user }: NavigationProps) {
                   href={link.href}
                   className={cn(
                     "px-3 py-1.5 rounded-md text-sm transition-colors whitespace-nowrap",
-                    pathname.startsWith(link.href)
+                    (link.label === "Übersicht" ? pathname === link.href : pathname.startsWith(link.href))
                       ? "bg-navy/10 text-navy font-medium"
                       : "text-stone-500 hover:text-navy hover:bg-stone-50"
                   )}

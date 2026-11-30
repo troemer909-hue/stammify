@@ -20,7 +20,7 @@ export function AppHeader({ userName }: { userName?: string | null }) {
   const base = familyBase(pathname);
   const initials = userName?.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase() || "S";
   return (
-    <header className="relative z-20 flex h-16 items-center justify-between overflow-visible bg-[#1a3a4a] px-4 text-white md:h-20 md:bg-white md:px-8 md:text-stone-900 md:shadow-sm">
+    <header className="relative z-20 flex h-16 items-center justify-between overflow-visible bg-teal px-4 text-white md:h-20 md:bg-white md:px-8 md:text-stone-900 md:shadow-sm">
       <div className="pointer-events-none absolute -right-2 top-0 h-full w-32 opacity-35 md:hidden"><WaveDecoration className="h-full w-full" /></div>
       <div className="relative flex min-w-0 items-center gap-3">
         <Link href="/familie" className="md:hidden" aria-label="Stammify Startseite"><Image src="/logo.webp" alt="Stammify" width={96} height={30} className="h-7 w-auto brightness-0 invert" priority /></Link>
@@ -30,7 +30,7 @@ export function AppHeader({ userName }: { userName?: string | null }) {
       <SearchBar familienBereichId={base ? base.slice(1) : null} />
       <div className="relative flex shrink-0 items-center gap-4">
         <Link href={base ? `${base}/aufgaben` : "/familie"} aria-label="Aufgaben und Erinnerungen" className="rounded-full p-2 hover:bg-white/10 md:hover:bg-stone-100"><Bell aria-hidden="true" size={20} /></Link>
-        <span aria-label={`Profil ${userName ?? "Stammify"}`} className="flex size-9 items-center justify-center rounded-full bg-[#E8614A] text-xs font-semibold text-white">{initials}</span>
+        <span aria-label={`Profil ${userName ?? "Stammify"}`} className="flex size-9 items-center justify-center rounded-full bg-coral text-xs font-semibold text-white">{initials}</span>
       </div>
     </header>
   );

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
-import { Archive, BookHeart, GitFork, House, Settings, Users } from "lucide-react";
+import { Archive, BookHeart, GitFork, House, Mic, Settings, Users } from "lucide-react";
 import type { User } from "next-auth";
 import { cn } from "@/lib/utils";
 import { routeFor } from "@/components/layout/routes";
@@ -13,6 +13,7 @@ const items = [
   { label: "Übersicht", target: "familie", icon: House },
   { label: "Stammbaum", target: "baum", icon: GitFork },
   { label: "Erinnerungen", target: "geschichten", icon: BookHeart },
+  { label: "Interview", target: "interview", icon: Mic },
   { label: "Dokumente", target: "archiv", icon: Archive },
   { label: "Mitglieder", target: "mitglieder", icon: Users },
   { label: "Einstellungen", target: "einstellungen", icon: Settings },

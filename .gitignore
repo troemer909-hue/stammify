@@ -37,6 +37,7 @@ coverage/
 
 # Misc
 *.pem
+tsconfig.tsbuildinfo
 
 # Next.js
 .next/

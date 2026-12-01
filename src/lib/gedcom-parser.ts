@@ -39,7 +39,7 @@ function parseName(raw: string): { vorname: string; nachname?: string } {
   if (m) {
     const before = m[1].trim();
     const inSlash = m[2].trim();
-    return { vorname: before || inSlash || "Unbekannt", nachname: inSlash || undefined };
+    return { vorname: before || "Unbekannt", nachname: inSlash || undefined };
   }
   return { vorname: raw.trim() || "Unbekannt" };
 }

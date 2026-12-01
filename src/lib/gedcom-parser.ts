@@ -99,7 +99,7 @@ export function parseGedcom(content: string): ParsedGedcom {
       while (i < lines.length && lines[i].level > 0) {
         const s = lines[i];
         if (s.level === 1 && s.tag === "NAME") {
-          nameStr = s.value; i++;
+          if (!nameStr) nameStr = s.value; i++;
         } else if (s.level === 1 && s.tag === "SEX") {
           sex = s.value === "M" ? "männlich" : s.value === "F" ? "weiblich" : s.value; i++;
         } else if (s.level === 1 && s.tag === "BIRT") {

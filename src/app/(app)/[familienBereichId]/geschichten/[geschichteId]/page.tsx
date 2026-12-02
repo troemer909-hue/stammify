@@ -6,7 +6,7 @@ import { AudioPlayer } from "@/components/audio/AudioPlayer";
 import { formatDatum, vollname } from "@/lib/utils";
 
 interface Props { params: Promise<{ familienBereichId: string; geschichteId: string }> }
-const typeLabels = { TEXT: "Text", AUDIO: "Audio", INTERVIEW: "Interview" } as const;
+const typeLabels = { TEXT: "Text", AUDIO: "Audio", VIDEO: "Video", INTERVIEW: "Interview" } as const;
 
 export default async function GeschichteDetailPage({ params }: Props) {
   const { familienBereichId, geschichteId } = await params;

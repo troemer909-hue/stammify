@@ -1,3 +1,5 @@
+import dagre from "@dagrejs/dagre";
+
 export interface TreePerson {
   id: string;
   vorname: string;
@@ -20,63 +22,88 @@ export interface TreePosition {
   generation: number;
 }
 
-export const TREE_NODE_RADIUS = 38;
-const NODE_STEP_X = 154;
-const NODE_STEP_Y = 158;
-const PADDING_X = 72;
-const PADDING_Y = 56;
+export const TREE_NODE_WIDTH = 236;
+export const TREE_NODE_HEIGHT = 122;
+const COUPLE_GAP = 32;
 
 export function layoutTree(personen: TreePerson[]) {
-  const byId = new Map(personen.map((person) => [person.id, person]));
-  const generationCache = new Map<string, number>();
+  const graph = new dagre.graphlib.Graph();
+  graph.setDefaultEdgeLabel(() => ({}));
+  graph.setGraph({ rankdir: "TB", nodesep: 54, ranksep: 112, edgesep: 28, marginx: 40, marginy: 36, ranker: "network-simplex" });
 
-  function generationFor(id: string, path = new Set<string>()): number {
-    const cached = generationCache.get(id);
-    if (cached !== undefined) return cached;
-    if (path.has(id)) return 0;
-
-    const person = byId.get(id);
-    if (!person) return 0;
-    if (person.parentIds.length === 0) {
-      generationCache.set(id, 0);
-      return 0;
-    }
-
-    const nextPath = new Set(path).add(id);
-    const generation = Math.max(...person.parentIds.map((parentId) => generationFor(parentId, nextPath))) + 1;
-    generationCache.set(id, generation);
-    return generation;
-  }
-
-  const levels = new Map<number, TreePerson[]>();
+  const ids = new Set(personen.map((person) => person.id));
+  const parentById = new Map(personen.map((person) => [person.id, person.id]));
+  const find = (id: string): string => {
+    const parent = parentById.get(id) ?? id;
+    if (parent === id) return id;
+    const root = find(parent);
+    parentById.set(id, root);
+    return root;
+  };
+  const join = (first: string, second: string) => {
+    const firstRoot = find(first);
+    const secondRoot = find(second);
+    if (firstRoot !== secondRoot) parentById.set(secondRoot, firstRoot);
+  };
   for (const person of personen) {
-    const generation = generationFor(person.id);
-    const level = levels.get(generation) ?? [];
-    level.push(person);
-    levels.set(generation, level);
+    for (const partnerId of person.partnerIds) {
+      if (ids.has(partnerId) && partnerId !== person.id) join(person.id, partnerId);
+    }
   }
+
+  const peopleByUnit = new Map<string, TreePerson[]>();
+  for (const person of personen) {
+    const root = find(person.id);
+    const group = peopleByUnit.get(root) ?? [];
+    group.push(person);
+    peopleByUnit.set(root, group);
+  }
+  const unitIdByPerson = new Map<string, string>();
+  const unitPeople = new Map<string, TreePerson[]>();
+  for (const group of peopleByUnit.values()) {
+    group.sort((a, b) => (a.nachname ?? "").localeCompare(b.nachname ?? "", "de") || a.vorname.localeCompare(b.vorname, "de") || a.id.localeCompare(b.id));
+    const unitId = `family:${group.map(({ id }) => id).sort().join("|")}`;
+    unitPeople.set(unitId, group);
+    for (const person of group) unitIdByPerson.set(person.id, unitId);
+    const width = group.length * TREE_NODE_WIDTH + (group.length - 1) * COUPLE_GAP;
+    graph.setNode(unitId, { width, height: TREE_NODE_HEIGHT });
+  }
+
+  const parentEdges = new Set<string>();
+  for (const child of personen) {
+    for (const parentId of child.parentIds) {
+      if (!ids.has(parentId)) continue;
+      const source = unitIdByPerson.get(parentId);
+      const target = unitIdByPerson.get(child.id);
+      if (!source || !target || source === target) continue;
+      const edgeId = `${source}:${target}`;
+      if (parentEdges.has(edgeId)) continue;
+      parentEdges.add(edgeId);
+      graph.setEdge(source, target, { minlen: 1, weight: 3 });
+    }
+  }
+
+  dagre.layout(graph);
 
   const positions = new Map<string, TreePosition>();
-  let maxNodesInLevel = 0;
-  for (const [generation, level] of levels) {
-    level.sort((a, b) => {
-      const surname = (a.nachname ?? "").localeCompare(b.nachname ?? "", "de");
-      return surname || a.vorname.localeCompare(b.vorname, "de") || a.id.localeCompare(b.id);
-    });
-    maxNodesInLevel = Math.max(maxNodesInLevel, level.length);
-    level.forEach((person, index) => {
+  for (const [unitId, group] of unitPeople) {
+    const unit = graph.node(unitId);
+    const totalWidth = group.length * TREE_NODE_WIDTH + (group.length - 1) * COUPLE_GAP;
+    const startX = unit.x - totalWidth / 2;
+    group.forEach((person, index) => {
       positions.set(person.id, {
-        x: PADDING_X + index * NODE_STEP_X,
-        y: PADDING_Y + generation * NODE_STEP_Y,
-        generation,
+        x: startX + index * (TREE_NODE_WIDTH + COUPLE_GAP),
+        y: unit.y - TREE_NODE_HEIGHT / 2,
+        generation: unit.rank ?? 0,
       });
     });
   }
 
+  const graphSize = graph.graph();
   return {
     positions,
-    width: Math.max(320, PADDING_X * 2 + Math.max(0, maxNodesInLevel - 1) * NODE_STEP_X + TREE_NODE_RADIUS * 2),
-    height: Math.max(220, PADDING_Y * 2 + (Math.max(-1, ...levels.keys()) + 1) * NODE_STEP_Y + TREE_NODE_RADIUS * 2),
+    width: Math.max(360, graphSize.width ?? 360),
+    height: Math.max(280, graphSize.height ?? 280),
   };
 }
 

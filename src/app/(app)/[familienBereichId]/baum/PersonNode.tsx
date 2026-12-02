@@ -34,12 +34,8 @@ export function PersonNode({ data }: NodeProps) {
     <>
       <Handle type="target" position={Position.Top} style={{ opacity: 0, pointerEvents: "none" }} />
       <div
-        role="button"
-        tabIndex={0}
-        onClick={() => onSelect(person)}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(person); } }}
-        style={{ borderColor: roleBorder[role] }}
-        className="flex w-44 cursor-pointer items-center gap-3 rounded-xl border-2 bg-white px-3 py-2.5 shadow-sm transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+        style={{ borderColor: roleBorder[role], pointerEvents: "all" }}
+        className="flex w-44 items-center gap-3 rounded-xl border-2 bg-white px-3 py-2.5 shadow-sm"
       >
         <div
           style={{ borderColor: roleBorder[role] }}

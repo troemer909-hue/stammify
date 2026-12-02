@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import {
   ReactFlow,
@@ -116,6 +116,10 @@ export function TreeView({ familienBereichId, personen }: { familienBereichId: s
   );
 
   const handleSelect = useCallback((p: TreePerson) => setSelected(p), []);
+  const handleNodeClick = useCallback((_: MouseEvent, node: Node) => {
+    const d = node.data as PersonNodeData;
+    setSelected(d.person);
+  }, []);
 
   const { nodes, edges } = useMemo(
     () => buildLayout(visiblePeople, distances, handleSelect),
@@ -182,6 +186,7 @@ export function TreeView({ familienBereichId, personen }: { familienBereichId: s
             nodesDraggable={false}
             nodesConnectable={false}
             elementsSelectable={false}
+            onNodeClick={handleNodeClick}
             panOnScroll
             zoomOnPinch
             proOptions={{ hideAttribution: true }}
